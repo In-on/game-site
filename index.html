@@ -136,7 +136,11 @@ h1, h2, p { margin: 0; }
 .small:hover { background: #252b2e; }
 #back, #sound { position: fixed; z-index: 2; top: max(14px, env(safe-area-inset-top)); }
 #back { left: 14px; } #sound { right: 14px; }
-.aiming #back, .aiming #sound { visibility: hidden; }
+.aiming #back, .aiming #sound, .aiming #owner { visibility: hidden; }
+#owner { position: fixed; z-index: 2; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: none; padding: 8px 14px; border-radius: 3px;
+  background: rgba(12, 15, 16, .62); color: var(--text); font-weight: 600; font-size: 14px; line-height: 1.5; white-space: nowrap; }
+#owner a { color: inherit; text-underline-offset: 3px; }
+body:not(.wall-on, .detail-on) #owner { display: block; }
 
 /* ---- 詳細 ---- */
 #view.detail { padding: 76px 16px 48px; }
@@ -179,7 +183,7 @@ h1, h2, p { margin: 0; }
 }
 @media (max-height: 520px) {
   :root { --plate: 92px; }
-  #view.range { padding-top: 14px; padding-bottom: 22px; }
+  #view.range { padding-top: 14px; padding-bottom: 54px; }
   .title img { width: 240px; margin-bottom: 4px; } .heading { font-size: 28px; }
   #gun { width: 34vw; }
 }
@@ -199,6 +203,8 @@ h1, h2, p { margin: 0; }
 
 <button class="small" id="back" type="button" hidden>もどる</button>
 <button class="small" id="sound" type="button"></button>
+
+<footer id="owner">管理人　X→<a href="https://x.com/In_apuri" target="_blank" rel="noopener">@In_apuri</a></footer>
 
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="scope" aria-hidden="true"><div id="lens">
@@ -386,10 +392,11 @@ function render(focus) {
 }
 
 /* ---------- 音 ---------- */
+const WIND = .06; // 風の音の大きさ
 let soundOn = true, ac, wind;
 try { soundOn = localStorage.getItem("sound") !== "off"; } catch {}
 const drawSound = () => { $("sound").textContent = soundOn ? "音 オン" : "音 オフ"; $("sound").setAttribute("aria-pressed", soundOn); };
-$("sound").onclick = () => { soundOn = !soundOn; drawSound(); wakeAudio(); if (wind) wind.gain.value = soundOn ? .22 : 0; try { localStorage.setItem("sound", soundOn ? "on" : "off"); } catch {} };
+$("sound").onclick = () => { soundOn = !soundOn; drawSound(); wakeAudio(); if (wind) wind.gain.value = soundOn ? WIND : 0; try { localStorage.setItem("sound", soundOn ? "on" : "off"); } catch {} };
 drawSound();
 addEventListener("pointerdown", () => wakeAudio(), { once: true });
 function wakeAudio() {
@@ -401,7 +408,7 @@ function startWind() { // 低くうなる風
   for (let i = 0, x = 0; i < n; i++) { x = (x + (Math.random() * 2 - 1) * .03) * .995; d[i] = x * 2.2 * Math.sin(Math.PI * i / n) ** .3; }
   const s = ac.createBufferSource(), f = ac.createBiquadFilter(), o = ac.createOscillator(), k = ac.createGain();
   s.buffer = b; s.loop = true; f.type = "lowpass"; f.frequency.value = 340; o.frequency.value = .13; k.gain.value = 170;
-  wind = ac.createGain(); wind.gain.value = .22; o.connect(k).connect(f.frequency); s.connect(f).connect(wind).connect(ac.destination); s.start(); o.start();
+  wind = ac.createGain(); wind.gain.value = WIND; o.connect(k).connect(f.frequency); s.connect(f).connect(wind).connect(ac.destination); s.start(); o.start();
 }
 function heart() { if (soundOn && ac) { tone("sine", 62, 38, .55, .16); setTimeout(() => tone("sine", 54, 34, .38, .18), 150); } }
 function tone(type, f0, f1, vol, len) {
