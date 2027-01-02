@@ -140,6 +140,8 @@ h1, h2, p { margin: 0; }
 #owner { position: fixed; z-index: 2; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: none; padding: 8px 14px; border-radius: 3px;
   background: rgba(12, 15, 16, .62); color: var(--text); font-weight: 600; font-size: 14px; line-height: 1.5; white-space: nowrap; }
 #owner a { color: inherit; text-underline-offset: 3px; }
+#owner { text-align: center; } #owner nav { display: flex; gap: 0 16px; justify-content: center; } #owner nav a { padding: 5px 0; font-size: 13px; }
+.more { display: inline-block; margin-top: 8px; color: #f0955a; font-weight: 700; font-size: 15px; text-underline-offset: 3px; }
 body:not(.wall-on, .detail-on) #owner { display: block; }
 
 /* ---- 詳細 ---- */
@@ -184,6 +186,7 @@ body:not(.wall-on, .detail-on) #owner { display: block; }
 @media (max-height: 520px) {
   :root { --plate: 92px; }
   #view.range { padding-top: 14px; padding-bottom: 54px; }
+  #owner { padding: 2px 12px; } #owner nav { display: inline-flex; margin-left: 20px; }
   .title img { width: 240px; margin-bottom: 4px; } .heading { font-size: 28px; }
   #gun { width: 34vw; }
 }
@@ -204,7 +207,7 @@ body:not(.wall-on, .detail-on) #owner { display: block; }
 <button class="small" id="back" type="button" hidden>もどる</button>
 <button class="small" id="sound" type="button"></button>
 
-<footer id="owner">管理人　X→<a href="https://x.com/In_apuri" target="_blank" rel="noopener">@In_apuri</a></footer>
+<footer id="owner">管理人　X→<a href="https://x.com/In_apuri" target="_blank" rel="noopener">@In_apuri</a><nav><a href="/guide/">遊び方と攻略</a><a href="/privacy.html">プライバシーポリシー</a><a href="/contact.html">お問い合わせ</a></nav></footer>
 
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="scope" aria-hidden="true"><div id="lens">
@@ -368,7 +371,7 @@ function render(focus) {
       <div class="top">${iconOf(g)}<div><h1 tabindex="-1">${esc(g.name)}</h1><p>${esc(g.lead)}</p></div></div>
       ${/^https?:\/\//.test(g.url) ? `<a class="go" href="${esc(g.url)}" target="_blank" rel="noopener">${k.go}</a>` : `<p class="go off">「${k.go}」のリンクは準備中です</p>`}
       <div class="play">${g.video ? `<video src="${esc(videoOf(g.video))}" autoplay muted loop playsinline aria-label="${esc(g.name)}で遊んでいる動画"></video>` : ""}
-        <div><h2>遊び方</h2><ol>${g.how.map(s => `<li>${esc(s)}</li>`).join("")}</ol>${g.note ? `<small>${esc(g.note).replace(/\n/g, "<br>")}</small>` : ""}</div></div></article>`;
+        <div><h2>遊び方</h2><ol>${g.how.map(s => `<li>${esc(s)}</li>`).join("")}</ol>${g.note ? `<small>${esc(g.note).replace(/\n/g, "<br>")}</small>` : ""}<a class="more" href="/guide/${esc(g.id)}.html">くわしい遊び方と攻略</a></div></div></article>`;
   } else if (k) {
     title = `${k.heading} | いんgame`;
     view.className = "wall";
